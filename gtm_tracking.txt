@@ -1,0 +1,316 @@
+ <!-- Google Tag Manager -->
+  <script>
+    (function (w, d, l, i) {
+      w[l] = w[l] || [];
+      w[l].push({
+        "gtm.start": new Date().getTime(),
+        event: "gtm.js",
+      });
+
+      var loaded = false;
+      function loadGTM() {
+        if (loaded) return;
+        loaded = true;
+        var j = d.createElement("script");
+        var f = d.getElementsByTagName("script")[0];
+        var dl = l !== "dataLayer" ? "&l=" + l : "";
+        j.async = true;
+        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+        f.parentNode.insertBefore(j, f);
+      }
+
+      function scheduleGTM() {
+        if ("requestIdleCallback" in w) {
+          requestIdleCallback(loadGTM, { timeout: 8000 });
+        } else {
+          setTimeout(loadGTM, 5000);
+        }
+      }
+
+      if (d.readyState === "complete") {
+        setTimeout(scheduleGTM, 3000);
+      } else {
+        w.addEventListener("load", function () {
+          setTimeout(scheduleGTM, 4000);
+        });
+      }
+
+      ["pointerdown", "keydown", "touchstart"].forEach(function (evt) {
+        w.addEventListener(evt, loadGTM, { once: true, passive: true });
+      });
+    })(window, document, "dataLayer", "GTM-TZL7GB4");
+  </script>
+  <!-- End Google Tag Manager -->
+
+<script>
+    (function (w) {
+      w.dataLayer = w.dataLayer || [];
+      var dl = w.dataLayer;
+      var installedPush = null;
+
+      function mapSalesIQEvent(obj) {
+        if (!obj || obj.event !== "Zoho SalesIQ Events") return null;
+
+        var action = String(obj.action || "").toLowerCase();
+        var mappedName = null;
+
+        if (
+          action.indexOf("button clicked") > -1 ||
+          action.indexOf("triggerred") > -1 ||
+          action.indexOf("initiated") > -1 ||
+          action.indexOf("started") > -1
+        ) {
+          mappedName = "Chat Initiated";
+        } else if (action.indexOf("connected") > -1) {
+          mappedName = "Chat Connected";
+        }
+
+        if (!mappedName) return null;
+
+        return {
+          event: mappedName,
+          category: obj.category || "Zoho SalesIQ",
+          action: obj.action || "",
+          label: obj.label || "",
+          value: typeof obj.value === "number" ? obj.value : 0,
+        };
+      }
+
+      function installBridge() {
+        if (!dl || typeof dl.push !== "function") return;
+        if (dl.push === installedPush) return;
+
+        var nextPush = dl.push.bind(dl);
+
+        dl.push = function () {
+          var result;
+
+          for (var i = 0; i < arguments.length; i++) {
+            result = nextPush(arguments[i]);
+
+            var mapped = mapSalesIQEvent(arguments[i]);
+            if (mapped) {
+              nextPush(mapped);
+            }
+          }
+
+          return result;
+        };
+
+        installedPush = dl.push;
+      }
+
+      /* Delay bridge polling until after page load to reduce main-thread work */
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          installBridge();
+          var retries = 0;
+          var timer = setInterval(function () {
+            installBridge();
+            retries += 1;
+            if (retries > 8) clearInterval(timer);
+          }, 2000);
+        }, 3000);
+      });
+    })(window);
+  </script>
+
+<script>
+    (function () {
+      var blockedOrigins = {
+        "https://js.zohocdn.com": true,
+        "https://css.zohocdn.com": true,
+        "https://us4-files.zohopublic.com": true,
+        "https://salesiq.zohopublic.com": true,
+        "https://salesiq.zoho.com": true,
+        "https://static.zohocdn.com": true,
+      };
+
+      function stripUnusedPreconnects() {
+        var links = document.querySelectorAll(
+          'link[rel="preconnect"], link[rel="dns-prefetch"]',
+        );
+        links.forEach(function (link) {
+          var href = (link.getAttribute("href") || "").trim();
+          if (blockedOrigins[href]) {
+            link.remove();
+          }
+        });
+      }
+
+      /* Run once immediately to clean existing tags, then observe only post-load */
+      stripUnusedPreconnects();
+      window.addEventListener("load", function () {
+        var obs = new MutationObserver(stripUnusedPreconnects);
+        obs.observe(document.head, { childList: true, subtree: true });
+        setTimeout(function () {
+          obs.disconnect();
+        }, 5000);
+      });
+    })();
+  </script>
+
+
+
+
+body..
+
+
+ <!-- GA Event Tracking -->
+  <script>
+    (function () {
+      window.trackCTAEvent = function (eventName, eventLabel, eventValue) {
+        if (typeof window.gtag !== "undefined") {
+          gtag("event", eventName, {
+            event_category: "engagement",
+            event_label: eventLabel,
+            value: eventValue || 1,
+          });
+        }
+      };
+      var trackingInitStarted = false;
+
+      function initEventTracking() {
+        if (trackingInitStarted) return;
+        trackingInitStarted = true;
+
+        var header = document.querySelector("header");
+        var ticking = false;
+        var lastScrolled = null;
+        window.addEventListener(
+          "scroll",
+          function () {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function () {
+              if (header) {
+                var isScrolled = window.scrollY > 80;
+                if (isScrolled !== lastScrolled) {
+                  header.classList.toggle("header-scrolled", isScrolled);
+                  lastScrolled = isScrolled;
+                }
+              }
+              ticking = false;
+            });
+          },
+          { passive: true },
+        );
+
+        document.addEventListener("click", function (e) {
+          var link = e.target.closest("a");
+          if (!link) return;
+
+          var href = link.getAttribute("href") || "";
+          var text = (link.textContent || "").trim() || "CTA";
+
+          if (href.indexOf("#") === 0 && href !== "#") {
+            trackCTAEvent("cta_click", text, 1);
+            return;
+          }
+
+          if (href.indexOf("tel:") === 0) {
+            if (link.classList.contains("header-phone")) {
+              trackCTAEvent("contact_cta", "header_call", 1);
+            } else {
+              trackCTAEvent("contact_cta", "phone_link", 1);
+            }
+            return;
+          }
+
+          if (link.classList.contains("js-email-link")) {
+            trackCTAEvent("contact_cta", "email_link", 1);
+            return;
+          }
+
+          if (href.indexOf("https://wa.me") === 0) {
+            trackCTAEvent("contact_cta", "whatsapp_link", 1);
+          }
+        });
+
+        var observer = new MutationObserver(function (mutations) {
+          mutations.forEach(function (m) {
+            m.addedNodes.forEach(function (node) {
+              if (node.nodeType === 1 && node.tagName === "IFRAME") {
+                trackCTAEvent("form_view", "consultation_form", 1);
+              }
+            });
+          });
+        });
+        var fc = document.querySelector(".zoho-form-slot");
+        if (fc) observer.observe(fc, { childList: true });
+
+        window.addEventListener("message", function (e) {
+          if (
+            e.data &&
+            typeof e.data === "string" &&
+            e.data.indexOf("zf_responseHandler") > -1
+          ) {
+            trackCTAEvent("form_submit", "consultation_form", 1);
+          }
+        });
+
+        window.removeEventListener("pointerdown", runSoon);
+      }
+
+      function runSoon() {
+        if (trackingInitStarted) return;
+        if ("requestIdleCallback" in window) {
+          requestIdleCallback(initEventTracking, { timeout: 2000 });
+        } else {
+          setTimeout(initEventTracking, 400);
+        }
+      }
+
+      if (document.readyState === "complete") {
+        runSoon();
+      } else {
+        window.addEventListener("load", runSoon, { once: true });
+      }
+
+      window.addEventListener("pointerdown", runSoon, {
+        once: true,
+        passive: true,
+      });
+    })();
+  </script>
+
+
+sales IQ chat...
+
+<script>
+    window.$zoho = window.$zoho || {};
+    $zoho.salesiq = $zoho.salesiq || { ready: function () { } };
+
+    (function () {
+      var loaded = false;
+
+      function loadSalesIQ() {
+        if (loaded) return;
+        loaded = true;
+        var s = document.createElement("script");
+        s.id = "zsiqscript";
+        s.src =
+          "https://salesiq.zohopublic.com/widget?wc=siq778b80881ff52fb14592b92e42bc3abf3b79d512582f8145c92a55c849769494de4d44e7753adbfbe31bfb36df37cb12";
+        s.defer = true;
+        document.body.appendChild(s);
+      }
+
+      if (document.readyState === "complete") {
+        setTimeout(loadSalesIQ, 6000);
+      } else {
+        window.addEventListener("load", function () {
+          setTimeout(function () {
+            if ("requestIdleCallback" in window) {
+              requestIdleCallback(loadSalesIQ, { timeout: 6000 });
+            } else {
+              setTimeout(loadSalesIQ, 3000);
+            }
+          }, 4000);
+        });
+      }
+
+      ["pointerdown", "touchstart", "keydown", "scroll"].forEach(function (evt) {
+        window.addEventListener(evt, loadSalesIQ, { once: true, passive: true });
+      });
+    })();
+  </script>

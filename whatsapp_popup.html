@@ -1,0 +1,68 @@
+<div class="wa-popup" id="waPopup" hidden>
+    <div class="wa-popup__backdrop" data-wa-close></div>
+    <aside class="wa-popup__panel" role="dialog" aria-modal="true" aria-labelledby="waPopupTitle">
+      <div class="wa-popup__header">
+        <div class="wa-popup__avatar" aria-hidden="true"><img
+            src="assets/vendor/intl-tel-input/build/img/avyanco-chatsupport-150x150.jpg" alt="Lyn Chat Support"
+            width="48" height="48" /></div>
+        <div class="wa-popup__agent">
+          <p class="wa-popup__agent-name" id="waPopupTitle">Lyn</p>
+          <p class="wa-popup__agent-role">Chat Support <span class="wa-popup__status-dot" aria-hidden="true"></span></p>
+        </div><button class="wa-popup__close" type="button" data-wa-close aria-label="Close chat">&times;</button>
+      </div>
+      <div class="wa-popup__body">
+        <p class="wa-popup__welcome">Welcome to Avyanco 👋<br />Please complete the form below and our consultant will
+          connect with you shortly.</p>
+        <form id="waLeadForm" novalidate
+          data-webhook-url="https://avyanco.net/api/test_elementor_form_submission_webhook.php"
+          data-whatsapp-number="+971588288968">
+          <div class="wa-field" id="waFieldName"><input id="waName" name="name" type="text" placeholder="Name*"
+              maxlength="60" autocomplete="name" required />
+            <p class="wa-field-error" id="waErrorName" aria-live="polite"></p>
+          </div>
+          <div class="wa-field" id="waFieldEmail"><input id="waEmail" name="email" type="email" placeholder="Email*"
+              maxlength="100" autocomplete="email" required />
+            <p class="wa-field-error" id="waErrorEmail" aria-live="polite"></p>
+          </div>
+          <div class="wa-field wa-phone-wrap" id="waFieldPhone"><input id="waPhone" name="phone" type="tel"
+              placeholder="5XXXXXXXX" maxlength="15" inputmode="numeric" autocomplete="tel-national" required />
+            <p class="wa-field-error" id="waErrorPhone" aria-live="polite"></p>
+          </div>
+          <div class="wa-field" id="waFieldInquiry"><select id="waInquiryType" name="Inquiry_Type" required>
+              <option value="Business Setup" selected="selected">Business Setup</option>
+              <option value="Accounting &amp; bookkeeping">Accounting &amp; bookkeeping</option>
+              <option value="Audit Services">Audit Services</option>
+              <option value="Bank Account Opening">Bank Account Opening</option>
+              <option value="Office Space For Rent">Office Space For Rent</option>
+              <option value="PRO Services">PRO Services</option>
+              <option value="Product/TradeMark Registration">Product/TradeMark Registration</option>
+              <option value="VAT/CT Consultation">VAT/CT Consultation</option>
+              <option value="AML / Compliance Services">AML / Compliance Services</option>
+              <option value="Trade License Renewal">Trade License Renewal</option>
+              <option value="Liquidation Services">Liquidation Services</option>
+              <option value="Job Seeker">Job Seeker</option>
+              <option value="Others">Others</option>
+            </select>
+            <p class="wa-field-error" id="waErrorInquiry" aria-live="polite"></p>
+          </div>
+          <div class="wa-field wa-consent" id="waFieldConsent"><label for="waConsent"><input id="waConsent"
+                type="checkbox" required class="cursor-pointer" /><span>By submitting this form, you agree to the Terms
+                and <a href="https://www.avyanco.com/terms-conditions/" target="_blank" rel="noopener noreferrer">Terms
+                  and Privacy Policy</a>of Avyanco and consent to being contacted by email or phone.</span></label>
+            <p class="wa-field-error" id="waErrorConsent" aria-live="polite"></p>
+          </div><input type="hidden" id="waHiddenGclid" name="gclid" /><input type="hidden" id="waHiddenFbclid"
+            name="fbclid" /><input type="hidden" id="waHiddenUtmSource" name="utm_source" /><input type="hidden"
+            id="waHiddenUtmMedium" name="utm_medium" /><input type="hidden" id="waHiddenUtmCampaign"
+            name="utm_campaign" /><input type="hidden" id="waHiddenUtmTerm" name="utm_term" /><input type="hidden"
+            id="waHiddenUtmContent" name="utm_content" /><input type="hidden" id="waHiddenPageUrl"
+            name="page_url" /><input type="hidden" id="waHiddenReferrerUrl" name="referrer_url" /><input type="hidden"
+            id="waHiddenUserAgent" name="user_agent" /><input type="hidden" id="waHiddenIpAddress"
+            name="ip_address" /><input type="hidden" id="waHiddenVisitorId" name="visitor_id" /><input type="hidden"
+            id="waHiddenLeadUniqueId" name="lead_unique_id" /><button id="waSubmit" class="wa-submit"
+            type="submit"><span class="wa-submit__icon" aria-hidden="true"></span>Chat on WhatsApp</button>
+          <p class="wa-form-message" id="waFormMessage" aria-live="polite"></p>
+          <p class="wa-guarantee"><span class="wa-guarantee__icon" aria-hidden="true"></span>100% Privacy Guaranteed</p>
+        </form>
+      </div>
+    </aside>
+  </div>

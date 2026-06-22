@@ -1,0 +1,125 @@
+// ===== Lead form submission (shared handler) =====
+    (function () {
+      var webhookUrl = "https://avyanco.net/api/test_elementor_form_submission_webhook.php";
+
+      function getParam(name) {
+        return new URLSearchParams(window.location.search).get(name) || "";
+      }
+      function getCookie(name) {
+        var match = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+        return match ? decodeURIComponent(match[1]) : "";
+      }
+      function field(val) { return { value: val || "" }; }
+
+      function setMessage(el, text, ok) {
+        if (!el) return;
+        el.textContent = text;
+        el.style.color = ok ? "#2ecc71" : "#e74c3c";
+      }
+
+      function initForm(formId, msgId, formName, btnDefaultText) {
+        var form = document.getElementById(formId);
+        if (!form) return;
+        var msgEl = document.getElementById(msgId);
+        var submitBtn = form.querySelector('.btn-submit, button[type="submit"]');
+
+        form.addEventListener('submit', async function (e) {
+          e.preventDefault();
+
+          var name = (form.elements.name.value || "").trim();
+          var phoneInput = form.elements.phone;
+          var phone = (phoneInput.dataset.avyancoFullNumber || phoneInput.value || "").trim();
+          var email = (form.elements.email.value || "").trim();
+          var businessActivity = (form.elements.business_activity ? form.elements.business_activity.value : "").trim();
+          var notes = form.elements.notes ? (form.elements.notes.value || "").trim() : "";
+
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({
+            event: "form_submission",
+            email: email,
+            phone: phone,
+            gclid: getParam("gclid") || getCookie("gclid"),
+            form_name: formName
+          });
+
+          var description = [
+            "Business Activity: " + businessActivity,
+            "Notes: " + (notes || "N/A")
+          ].join("\n");
+
+          var payload = {
+            form: { name: formName },
+            fields: {
+              name: field(name),
+              email: field(email),
+              phone: field(phone),
+              Inquiry_Type: field("Business Setup"),
+              business_activity: field(businessActivity),
+              message: field(description),
+              page_url: field(window.location.href),
+              referrer_url: field(document.referrer || ""),
+              utm_source: field(getParam("utm_source")),
+              utm_medium: field(getParam("utm_medium")),
+              utm_campaign: field(getParam("utm_campaign")),
+              utm_term: field(getParam("utm_term")),
+              utm_content: field(getParam("utm_content")),
+              gclid: field(getParam("gclid")),
+              fbclid: field(getParam("fbclid")),
+              gbraid: field(getParam("gbraid")),
+              wbraid: field(getParam("wbraid")),
+              msclkid: field(getParam("msclkid"))
+            },
+            meta: {
+              page_url: field(window.location.href),
+              referrer_url: field(document.referrer || ""),
+              user_agent: field(navigator.userAgent),
+              date: field(new Date().toLocaleDateString("en-GB")),
+              time: field(new Date().toLocaleTimeString("en-GB"))
+            }
+          };
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.dataset.original = submitBtn.innerHTML;
+            submitBtn.textContent = "Submitting...";
+          }
+          setMessage(msgEl, "", true);
+
+          try {
+            var response = await fetch(webhookUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+
+            var data = await response.json().catch(function () { return {}; });
+            if (!response.ok) { throw new Error(data.error || "Submission failed"); }
+
+            setMessage(msgEl, "Thanks! Your details have been sent. We'll contact you shortly.", true);
+
+            if (typeof window.trackCTAEvent === "function") {
+              window.trackCTAEvent("form_submit", formName, 1);
+            }
+
+            form.reset();
+            if (submitBtn) {
+              submitBtn.textContent = "Submitted Successfully";
+            }
+
+            setTimeout(function () {
+              window.location.href = "https://avyanco.com/thank-you/";
+            }, 1200);
+
+          } catch (err) {
+            setMessage(msgEl, "Could not submit now. Please try again or call us directly.", false);
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = submitBtn.dataset.original || btnDefaultText;
+            }
+          }
+        });
+      }
+
+      initForm('ctLeadForm', 'ctLeadFormMsg', 'Hero Consultation Form', 'Get Free Consultation');
+      initForm('ctLeadForm2', 'ctLeadForm2Msg', 'Corporate Services Quote Form', 'Send Free Quote Request');
+    })();
